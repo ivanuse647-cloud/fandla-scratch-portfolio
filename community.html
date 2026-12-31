@@ -19,7 +19,7 @@
   <main class="wrap community">
     <p class="eyebrow"><span class="pixel-dot" aria-hidden="true"></span> FANDLA COMMUNITY</p>
     <h1>Общение</h1>
-    <p class="community-lead">Закрытая комната Fand Labs для участников по приглашениям.</p>
+    <p class="community-lead">Общий чат Fand Labs. Создай аккаунт бесплатно и присоединяйся к общению.</p>
     <p id="connection" class="notice" role="status">Проверяю соединение с сервером…</p>
     <section id="auth" class="community-panel" hidden>
       <div class="auth-tabs" role="group" aria-label="Вход или регистрация">
@@ -29,7 +29,7 @@
       <form id="auth-form">
         <label>Ник <input id="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]{3,20}" autocomplete="username" placeholder="Например, Fandla"></label>
         <label>Пароль <input id="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
-        <label id="invite-label" hidden>Код приглашения <input id="invite" autocomplete="off" maxlength="64"></label>
+        <details id="invite-label" hidden><summary>Есть код владельца?</summary><label>Код (необязательно) <input id="invite" autocomplete="off" maxlength="64"></label></details>
         <button class="button primary" id="auth-submit" type="submit">Войти</button>
       </form>
     </section>
@@ -45,12 +45,10 @@
     </section>
     <section id="owner-tools" class="community-panel" hidden>
       <h2>Управление чатом</h2>
-      <p>Создавай одноразовые приглашения и проверяй жалобы.</p>
+      <p>Проверяй жалобы и управляй доступом к чату.</p>
       <div class="auth-tabs">
-        <button id="make-invite" type="button">Создать приглашение</button>
         <button id="show-reports" type="button">Жалобы</button>
       </div>
-      <p id="new-invite" class="notice" hidden></p>
       <div id="reports-list"></div>
       <form id="ban-form">
         <label>Ник для блокировки <input id="ban-name" required pattern="[a-zA-Z0-9_]{3,20}" maxlength="20"></label>

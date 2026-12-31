@@ -34,7 +34,7 @@ function setMode(next) {
   $('login-tab').setAttribute('aria-pressed', String(next === 'login'));
   $('register-tab').setAttribute('aria-pressed', String(next === 'register'));
   $('invite-label').hidden = next !== 'register';
-  $('invite').required = next === 'register';
+  $('invite').required = false;
   $('password').autocomplete = next === 'register' ? 'new-password' : 'current-password';
   $('auth-submit').textContent = next === 'register' ? 'Создать аккаунт' : 'Войти';
   feedback('');
@@ -44,8 +44,6 @@ function clearSession() {
   sessionStorage.removeItem(storageKey);
   $('chat').hidden = true;
   $('owner-tools').hidden = true;
-  $('new-invite').textContent = '';
-  $('new-invite').hidden = true;
   $('reports-list').replaceChildren();
   $('auth').hidden = !connected;
   $('messages').replaceChildren();
@@ -103,7 +101,7 @@ $('auth-form').addEventListener('submit', async event => {
   $('auth-submit').disabled = true;
   try {
     const data = { username:$('username').value.trim(), password:$('password').value };
-    if (mode === 'register') data.invite = $('invite').value.trim();
+    if (mode === 'register' && $('invite').value.trim()) data.invite = $('invite').value.trim();
     const result = await api('/' + mode, { method:'POST', data });
     secret = result.token;
     sessionStorage.setItem(storageKey, secret);
@@ -152,14 +150,6 @@ async function init() {
     setInterval(() => { if (!document.hidden) refresh(); }, 4000);
   } catch { $('connection').textContent = 'Сервер общения недоступен. Попробуй позже.'; }
 }
-$('make-invite').addEventListener('click', async () => {
-  try {
-    const { invite } = await api('/invites', { method:'POST', data:{} });
-    $('new-invite').textContent = 'Код для одного участника: ' + invite;
-    $('new-invite').hidden = false;
-    feedback('Приглашение создано.');
-  } catch (e) { feedback(e.message); }
-});
 async function showReports() {
   try {
     const { reports } = await api('/moderation');

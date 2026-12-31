@@ -122,20 +122,31 @@ export default {
             typeof password !== 'string' || password.length < 12 || password.length > 128)
           fail(400,'Ник: 3–20 латинских букв, цифр или _. Пароль: 12–128 символов.');
         if (path === '/api/register') {
-          if (typeof body.invite !== 'string' || !/^[a-f0-9]{64}$/.test(body.invite)) fail(400,'Нужно действующее приглашение');
-          const hash = await digest(body.invite);
-          const inv = await stmt(db,'SELECT role FROM invites WHERE hash=? AND used=0',hash).first();
-          if (!inv) fail(400,'Приглашение недействительно');
+          await rate(db,'signup:' + ip,6,3600000);
+          const supplied = body.invite !== undefined && body.invite !== '';
+          let hash, inv;
+          if (supplied) {
+            if (typeof body.invite !== 'string' || !/^[a-f0-9]{64}$/.test(body.invite)) fail(400,'Код приглашения недействителен');
+            hash = await digest(body.invite);
+            inv = await stmt(db,'SELECT role FROM invites WHERE hash=? AND used=0',hash).first();
+            if (!inv) fail(400,'Код приглашения недействителен');
+          }
           if (await stmt(db,'SELECT id FROM users WHERE username=?',username).first()) fail(409,'Ник занят');
           const pass = await passwordHash(password);
-          let result;
           try {
-            result = await db.batch([
-              stmt(db,"INSERT INTO users(username,password_hash,role) SELECT ?,?,role FROM invites WHERE hash=? AND used=0 AND (role!='owner' OR NOT EXISTS(SELECT 1 FROM users WHERE role='owner'))",username,pass,hash),
-              stmt(db,'UPDATE invites SET used=1 WHERE hash=?',hash)
-            ]);
-          } catch { fail(409,'Не удалось создать аккаунт. Возможно, ник занят.'); }
-          if (!result[0].meta.changes) fail(400,'Приглашение недействительно');
+            if (inv) {
+              const result = await db.batch([
+                stmt(db,"INSERT INTO users(username,password_hash,role) SELECT ?,?,role FROM invites WHERE hash=? AND used=0 AND (role!='owner' OR NOT EXISTS(SELECT 1 FROM users WHERE role='owner'))",username,pass,hash),
+                stmt(db,'UPDATE invites SET used=1 WHERE hash=?',hash)
+              ]);
+              if (!result[0].meta.changes) fail(400,'Код приглашения недействителен');
+            } else {
+              await stmt(db,"INSERT INTO users(username,password_hash,role) VALUES (?,?,'member')",username,pass).run();
+            }
+          } catch (error) {
+            if (error instanceof Failure) throw error;
+            fail(409,'Не удалось создать аккаунт. Возможно, ник занят.');
+          }
           const user = await stmt(db,'SELECT id,username,role FROM users WHERE username=?',username).first();
           return send(201,await issueSession(db,user));
         }

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111124">
+  <meta name="description" content="Портфолио Fandla в Scratch. Игры, 3D-движки, ритм-игры и пиксельные проекты.">
+  <title>Fandla — Scratch Portfolio</title>
+  <link rel="icon" href="./assets/avatar.png">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#projects">Перейти к проектам</a>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Fandla, на главную">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>FANDLA</span>
+      </a>
+      <nav aria-label="Навигация">
+        <a href="#projects">Проекты</a>
+        <a href="#about">О профиле</a>
+        <a class="nav-external" href="https://scratch.mit.edu/users/fandla003/" target="_blank" rel="noopener noreferrer">Scratch <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="pixel-dot" aria-hidden="true"></span> SCRATCH PORTFOLIO</p>
+          <h1>Привет, я <span>Fandla</span></h1>
+          <p class="intro">Создаю игры, 3D-движки и ритм-игры в Scratch. Здесь собраны мои проекты и идеи.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#projects">Смотреть проекты</a>
+            <a class="button secondary" href="https://scratch.mit.edu/users/fandla003/" target="_blank" rel="noopener noreferrer">Профиль Scratch <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="handle"><span class="handle-line"></span> @fandla003</div>
+        </div>
+        <div class="avatar-scene">
+          <div class="scene-grid" aria-hidden="true"></div>
+          <figure class="avatar-frame">
+            <img src="./assets/avatar.png" width="400" height="400" alt="Fand, тёмный пиксельный кот с бирюзовой подсветкой">
+            <figcaption><span>FAND</span><span>PIXEL AVATAR</span></figcaption>
+          </figure>
+          <span class="scene-spark spark-one" aria-hidden="true"></span>
+          <span class="scene-spark spark-two" aria-hidden="true"></span>
+        </div>
+      </div>
+    </section>
+    <section class="projects wrap" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">КОЛЛЕКЦИЯ</p><h2 id="projects-title">Проекты Scratch</h2></div>
+        <p class="section-note">Выбранные работы из моего профиля</p>
+      </div>
+      <div class="toolbar">
+        <div class="filters" role="group" aria-label="Фильтр проектов">
+          <button type="button" data-filter="all" aria-pressed="true">Все</button>
+          <button type="button" data-filter="engines" aria-pressed="false">Движки</button>
+          <button type="button" data-filter="music" aria-pressed="false">Музыка</button>
+          <button type="button" data-filter="other" aria-pressed="false">Другие</button>
+        </div>
+        <label class="search"><span class="sr-only">Поиск по проектам</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input id="search" type="search" placeholder="Найти проект"></label>
+      </div>
+      <div class="project-grid" id="project-grid">
+        <article class="project" data-category="engines" data-search="UnFaxed Engine 7.4 3D движок MobileFix">
+          <a class="cover" href="https://scratch.mit.edu/projects/1453022614/" target="_blank" rel="noopener noreferrer"><img src="./assets/unfaxed.png" width="280" height="210" alt="Обложка UnFaxed Engine"></a>
+          <div class="project-info"><span class="tag">3D-движок</span><h3>UnFaxed Engine 7.4</h3><p>Эксперимент с 3D в Scratch. Версия MobileFix.</p><a class="project-link" href="https://scratch.mit.edu/projects/1453022614/" target="_blank" rel="noopener noreferrer">Открыть в Scratch <span aria-hidden="true">↗</span></a></div>
+        </article>
+        <article class="project" data-category="engines" data-search="Fandla Engine FNF ритм игры">
+          <a class="cover" href="https://scratch.mit.edu/projects/1397959491/" target="_blank" rel="noopener noreferrer"><img src="./assets/fandla-engine.png" width="144" height="108" alt="Обложка Fandla Engine"></a>
+          <div class="project-info"><span class="tag purple">Ритм-движок</span><h3>Fandla Engine</h3><p>Движок ритм-игр в стиле FNF.</p><a class="project-link" href="https://scratch.mit.edu/projects/1397959491/" target="_blank" rel="noopener noreferrer">Открыть в Scratch <span aria-hidden="true">↗</span></a></div>
+        </article>
+        <article class="project" data-category="music" data-search="радио radio v6 музыка пиксельное радио">
+          <a class="cover" href="https://scratch.mit.edu/projects/1453092849/" target="_blank" rel="noopener noreferrer"><img src="./assets/radio.png" width="144" height="108" alt="Обложка радио v6"></a>
+          <div class="project-info"><span class="tag pink">Музыка</span><h3>Радио v6</h3><p>Пиксельное радио из коллекции Fandla.</p><a class="project-link" href="https://scratch.mit.edu/projects/1453092849/" target="_blank" rel="noopener noreferrer">Открыть в Scratch <span aria-hidden="true">↗</span></a></div>
+        </article>
+        <article class="project" data-category="other" data-search="FANDBLOX блоки проект">
+          <a class="cover" href="https://scratch.mit.edu/projects/1453672511/" target="_blank" rel="noopener noreferrer"><img src="./assets/fandblox.png" width="144" height="108" alt="Обложка FANDBLOX"></a>
+          <div class="project-info"><span class="tag amber">Проект</span><h3>FANDBLOX</h3><p>Один из опубликованных проектов Fandla в Scratch.</p><a class="project-link" href="https://scratch.mit.edu/projects/1453672511/" target="_blank" rel="noopener noreferrer">Открыть в Scratch <span aria-hidden="true">↗</span></a></div>
+        </article>
+      </div>
+      <p class="empty" id="empty" hidden>По запросу ничего не найдено. Попробуй другой фильтр.</p>
+      <p class="result-count" id="result-count" aria-live="polite">Показано проектов: 4</p>
+    </section>
+    <section class="about" id="about" aria-labelledby="about-title">
+      <div class="wrap about-layout">
+        <div><p class="eyebrow">О ПРОФИЛЕ</p><h2 id="about-title">Fand Labs</h2><p>Место для экспериментов с игровыми движками, графикой и интерактивными проектами.</p></div>
+        <blockquote>«Код — это магия, доступная каждому!»<cite>Fandla</cite></blockquote>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>FANDLA · Scratch Portfolio</span><a href="https://scratch.mit.edu/users/fandla003/" target="_blank" rel="noopener noreferrer">fandla003 на Scratch ↗</a></footer>
+</body>
+</html>

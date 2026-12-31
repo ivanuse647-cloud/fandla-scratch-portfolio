@@ -1,4 +1,4 @@
-import { API_BASE } from './community-config.js';
+import { API_BASE } from './community-config.js?v=4';
 const $ = id => document.getElementById(id);
 const base = API_BASE.replace(/\/$/, '');
 const storageKey = 'fandla-community-session';

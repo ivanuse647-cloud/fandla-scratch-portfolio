@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'self'">
+  <meta name="theme-color" content="#111124">
+  <title>Fandla Community — Общение</title>
+  <link rel="icon" href="./assets/avatar.png">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./community.css">
+  <script type="module" src="./community.js"></script>
+</head>
+<body>
+  <header class="site-header"><div class="wrap nav">
+    <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>FANDLA</a>
+    <nav aria-label="Навигация"><a href="./index.html">Портфолио</a><a href="./community.html" aria-current="page">Общение</a></nav>
+  </div></header>
+  <main class="wrap community">
+    <p class="eyebrow"><span class="pixel-dot" aria-hidden="true"></span> FANDLA COMMUNITY</p>
+    <h1>Общение</h1>
+    <p class="community-lead">Закрытая комната Fand Labs для участников по приглашениям.</p>
+    <p id="connection" class="notice" role="status">Проверяю соединение с сервером…</p>
+    <section id="auth" class="community-panel" hidden>
+      <div class="auth-tabs" role="group" aria-label="Вход или регистрация">
+        <button id="login-tab" type="button" aria-pressed="true">Вход</button>
+        <button id="register-tab" type="button" aria-pressed="false">Регистрация</button>
+      </div>
+      <form id="auth-form">
+        <label>Ник <input id="username" required minlength="3" maxlength="20" pattern="[a-zA-Z0-9_]{3,20}" autocomplete="username" placeholder="Например, Fandla"></label>
+        <label>Пароль <input id="password" type="password" required minlength="12" maxlength="128" autocomplete="current-password"></label>
+        <label id="invite-label" hidden>Код приглашения <input id="invite" autocomplete="off" maxlength="43"></label>
+        <button class="button primary" id="auth-submit" type="submit">Войти</button>
+      </form>
+    </section>
+    <section id="chat" class="community-panel" hidden aria-label="Общий чат">
+      <div class="chat-heading"><div><p class="eyebrow">FAND LABS</p><h2>Общий чат</h2></div><button id="logout" type="button">Выйти</button></div>
+      <p id="signed-in"></p>
+      <div id="messages" class="messages" role="log" aria-label="Сообщения" aria-live="polite"></div>
+      <form id="message-form">
+        <label for="message">Сообщение</label>
+        <textarea id="message" maxlength="500" required rows="3" placeholder="Напиши сообщение…"></textarea>
+        <button class="button primary" type="submit">Отправить</button>
+      </form>
+    </section>
+    <p id="feedback" role="status" class="feedback"></p>
+    <p class="community-tip">Не публикуй адрес, телефон, пароли и другие личные данные. Если сообщение мешает, нажми «Пожаловаться».</p>
+  </main>
+</body>
+</html>

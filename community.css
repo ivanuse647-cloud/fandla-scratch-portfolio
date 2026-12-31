@@ -24,5 +24,3 @@
 .feedback{color:var(--mint);min-height:1.5em}
 .community-tip{font-size:14px}
 @media(max-width:540px){.community{padding-block:28px 48px}.community-panel{padding:15px}.messages{height:280px}}
-.community details summary{cursor:pointer;color:var(--muted)}
-.community details label{margin-top:10px}

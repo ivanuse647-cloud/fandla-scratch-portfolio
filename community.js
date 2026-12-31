@@ -2,6 +2,10 @@ import { API_BASE } from './community-config.js';
 const $ = id => document.getElementById(id);
 const base = API_BASE.replace(/\/$/, '');
 const storageKey = 'fandla-community-session';
+// A private, one-time owner setup link can supply the owner credential.
+const ownerSetup = /^#owner=([a-f0-9]{64})$/.exec(location.hash);
+let ownerInvite = ownerSetup ? ownerSetup[1] : '';
+if (ownerSetup) history.replaceState(null, '', location.pathname + location.search);
 let secret = sessionStorage.getItem(storageKey) || '';
 let mode = 'login';
 let polling = false;
@@ -33,8 +37,6 @@ function setMode(next) {
   mode = next;
   $('login-tab').setAttribute('aria-pressed', String(next === 'login'));
   $('register-tab').setAttribute('aria-pressed', String(next === 'register'));
-  $('invite-label').hidden = next !== 'register';
-  $('invite').required = false;
   $('password').autocomplete = next === 'register' ? 'new-password' : 'current-password';
   $('auth-submit').textContent = next === 'register' ? 'Создать аккаунт' : 'Войти';
   feedback('');
@@ -101,8 +103,9 @@ $('auth-form').addEventListener('submit', async event => {
   $('auth-submit').disabled = true;
   try {
     const data = { username:$('username').value.trim(), password:$('password').value };
-    if (mode === 'register' && $('invite').value.trim()) data.invite = $('invite').value.trim();
+    if (mode === 'register' && ownerInvite) data.invite = ownerInvite;
     const result = await api('/' + mode, { method:'POST', data });
+    ownerInvite = '';
     secret = result.token;
     sessionStorage.setItem(storageKey, secret);
     $('auth-form').reset();
@@ -187,4 +190,5 @@ $('ban-form').addEventListener('submit', async event => {
     feedback('Команда блокировки выполнена.');
   } catch (e) { feedback(e.message); }
 });
+if (ownerInvite) setMode('register');
 init();

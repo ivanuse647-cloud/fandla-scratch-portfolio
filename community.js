@@ -1,4 +1,4 @@
-import { API_BASE } from './community-config.js?v=4';
+import { API_BASE } from './community-config.js?v=5';
 const $ = id => document.getElementById(id);
 const base = API_BASE.replace(/\/$/, '');
 const storageKey = 'fandla-community-session';
@@ -9,6 +9,9 @@ if (ownerSetup) history.replaceState(null, '', location.pathname + location.sear
 let secret = sessionStorage.getItem(storageKey) || '';
 let mode = 'login';
 let polling = false;
+let pollTimer = null;
+let pollDelay = 4000;
+let pendingWake = false;
 let lastSignature = '';
 let connected = false;
 const validBase = (() => {
@@ -27,7 +30,8 @@ async function api(path, { method = 'GET', data } = {}) {
   if (data !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(base + '/api' + path, {
     method, headers, body: data === undefined ? undefined : JSON.stringify(data),
-    cache:'no-store', credentials:'omit', redirect:'error'
+    cache:'no-store', credentials:'omit', redirect:'error',
+    signal:AbortSignal.timeout(15000)
   });
   const result = await response.json();
   if (!response.ok) throw Object.assign(new Error(result.error || 'Ошибка сервера'), { status:response.status });
@@ -41,7 +45,13 @@ function setMode(next) {
   $('auth-submit').textContent = next === 'register' ? 'Создать аккаунт' : 'Войти';
   feedback('');
 }
+function schedulePoll(delay) {
+  clearTimeout(pollTimer);
+  if (secret) pollTimer = setTimeout(refresh, delay);
+}
 function clearSession() {
+  clearTimeout(pollTimer);
+  pollDelay = 4000;
   secret = '';
   sessionStorage.removeItem(storageKey);
   $('chat').hidden = true;
@@ -58,14 +68,22 @@ function showChat(user) {
   $('owner-tools').hidden = user.role !== 'owner';
 }
 async function refresh() {
-  if (!secret || polling) return;
+  if (!secret) return;
+  clearTimeout(pollTimer);
+  if (polling) { pendingWake = true; return; }
+  if (document.hidden) { schedulePoll(15000); return; }
   polling = true;
+  const currentSession = secret;
   try {
     const { messages } = await api('/messages');
+    if (secret !== currentSession) return;
+    pollDelay = 4000;
+    $('connection').textContent = '● Чат обновляется автоматически';
     const signature = JSON.stringify(messages);
     if (signature === lastSignature) return;
     lastSignature = signature;
     const list = $('messages');
+    const previousScroll = list.scrollTop;
     const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 45;
     const nodes = messages.map(m => {
       const item = document.createElement('article');
@@ -90,11 +108,23 @@ async function refresh() {
     });
     list.replaceChildren(...nodes);
     if (atBottom || !list.dataset.loaded) list.scrollTop = list.scrollHeight;
+    else list.scrollTop = previousScroll;
     list.dataset.loaded = '1';
   } catch (e) {
-    if (e.status === 401) clearSession();
-    feedback(e.status ? e.message : 'Соединение с чатом прервано.');
-  } finally { polling = false; }
+    if (secret !== currentSession) return;
+    if (e.status === 401) {
+      clearSession();
+      feedback('Сессия завершена. Войди снова.');
+    } else {
+      pollDelay = Math.min(30000, pollDelay * 2);
+      $('connection').textContent = 'Соединение прервано. Повторяю попытку…';
+    }
+  } finally {
+    polling = false;
+    const delay = pendingWake ? 0 : pollDelay;
+    pendingWake = false;
+    schedulePoll(delay);
+  }
 }
 $('login-tab').addEventListener('click', () => setMode('login'));
 $('register-tab').addEventListener('click', () => setMode('register'));
@@ -150,9 +180,14 @@ async function init() {
         await refresh();
       } catch (e) { clearSession(); if (e.status !== 401) feedback('Не удалось восстановить сессию.'); }
     } else $('auth').hidden = false;
-    setInterval(() => { if (!document.hidden) refresh(); }, 4000);
   } catch { $('connection').textContent = 'Сервер общения недоступен. Попробуй позже.'; }
 }
+function resumeChat() {
+  if (secret && !document.hidden) refresh();
+}
+document.addEventListener('visibilitychange', resumeChat);
+window.addEventListener('focus', resumeChat);
+window.addEventListener('online', resumeChat);
 async function showReports() {
   try {
     const { reports } = await api('/moderation');

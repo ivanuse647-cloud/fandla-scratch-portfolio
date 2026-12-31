@@ -43,14 +43,19 @@ function clearSession() {
   secret = '';
   sessionStorage.removeItem(storageKey);
   $('chat').hidden = true;
+  $('owner-tools').hidden = true;
+  $('new-invite').textContent = '';
+  $('new-invite').hidden = true;
+  $('reports-list').replaceChildren();
   $('auth').hidden = !connected;
   $('messages').replaceChildren();
   lastSignature = '';
 }
-function showChat(username) {
+function showChat(user) {
   $('auth').hidden = true;
   $('chat').hidden = false;
-  $('signed-in').textContent = 'Ты вошёл как ' + username;
+  $('signed-in').textContent = 'Ты вошёл как ' + user.username;
+  $('owner-tools').hidden = user.role !== 'owner';
 }
 async function refresh() {
   if (!secret || polling) return;
@@ -103,7 +108,7 @@ $('auth-form').addEventListener('submit', async event => {
     secret = result.token;
     sessionStorage.setItem(storageKey, secret);
     $('auth-form').reset();
-    showChat(result.user.username);
+    showChat(result.user);
     feedback('');
     await refresh();
   } catch (e) { feedback(e.status ? e.message : 'Сервер недоступен.'); }
@@ -140,11 +145,56 @@ async function init() {
     if (secret) {
       try {
         const { user } = await api('/me');
-        showChat(user.username);
+        showChat(user);
         await refresh();
       } catch (e) { clearSession(); if (e.status !== 401) feedback('Не удалось восстановить сессию.'); }
     } else $('auth').hidden = false;
     setInterval(() => { if (!document.hidden) refresh(); }, 4000);
   } catch { $('connection').textContent = 'Сервер общения недоступен. Попробуй позже.'; }
 }
+$('make-invite').addEventListener('click', async () => {
+  try {
+    const { invite } = await api('/invites', { method:'POST', data:{} });
+    $('new-invite').textContent = 'Код для одного участника: ' + invite;
+    $('new-invite').hidden = false;
+    feedback('Приглашение создано.');
+  } catch (e) { feedback(e.message); }
+});
+async function showReports() {
+  try {
+    const { reports } = await api('/moderation');
+    const list = $('reports-list');
+    list.replaceChildren();
+    if (!reports.length) { list.textContent = 'Жалоб пока нет.'; return; }
+    for (const report of reports) {
+      const item = document.createElement('article');
+      item.className = 'message';
+      const text = document.createElement('p');
+      text.textContent = report.username + ': ' + report.body + (report.hidden ? ' (скрыто)' : '');
+      item.append(text);
+      if (!report.hidden) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'report';
+        button.textContent = 'Скрыть сообщение';
+        button.addEventListener('click', async () => {
+          try { await api('/moderation/hide', { method:'POST', data:{id:report.message_id} }); await showReports(); }
+          catch (e) { feedback(e.message); }
+        });
+        item.append(button);
+      }
+      list.append(item);
+    }
+  } catch (e) { feedback(e.message); }
+}
+$('show-reports').addEventListener('click', showReports);
+$('ban-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!confirm('Закрыть доступ этому участнику?')) return;
+  try {
+    await api('/moderation/ban', { method:'POST', data:{username:$('ban-name').value.trim()} });
+    $('ban-name').value = '';
+    feedback('Команда блокировки выполнена.');
+  } catch (e) { feedback(e.message); }
+});
 init();

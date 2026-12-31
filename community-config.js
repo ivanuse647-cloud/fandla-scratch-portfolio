@@ -1,3 +1,1 @@
-// Укажи HTTPS-адрес сервера без /api после развёртывания.
-// Пустая строка использует тот же адрес, с которого открыта страница.
-export const API_BASE = '';
+export const API_BASE = 'https://fandla-scratch-portfolio.proudmoose2048.chatgpt.site';
